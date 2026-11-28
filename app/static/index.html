@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101318"><title>PC Sentinel · Hardware monitor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151c27'/%3E%3Cpath d='M6 17h6l3-9 4 17 3-8h4' fill='none' stroke='%237ba8ff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css"><script src="/static/app.js" defer></script>
+</head>
+<body>
+<div id="login-view" class="login-shell">
+  <form id="login-form" class="login-card">
+    <div class="brand"><span class="brand-mark">⌁</span><div>PC SENTINEL<small>LOCAL HARDWARE OBSERVATORY</small></div></div>
+    <h1>Your PC. In view.</h1><p class="muted">Sign in to monitor this machine.</p>
+    <input type="text" name="username" autocomplete="username" value="administrator" hidden aria-hidden="true">
+    <label for="password">Administrator password</label><input id="password" type="password" autocomplete="current-password" minlength="12" maxlength="256" required>
+    <button class="primary" type="submit">Open dashboard <span aria-hidden="true">→</span></button>
+    <p id="login-message" role="status"></p><p class="fine">Private network · Local telemetry · No cloud</p>
+  </form>
+</div>
+<div id="app-view" class="app-shell" hidden>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">⌁</span><div>PC SENTINEL<small>HARDWARE MONITOR</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <button data-view="overview" class="selected"><span aria-hidden="true">▦</span>Overview</button>
+      <button data-view="history"><span aria-hidden="true">⌁</span>History</button>
+      <button data-view="events"><span aria-hidden="true">≡</span>Events <span id="event-count" class="count"></span></button>
+      <button data-view="settings"><span aria-hidden="true">⚙</span>Settings</button>
+    </nav>
+    <div class="sidebar-bottom"><span class="record-dot"></span><span>Logging independently<small>Even when this window is closed</small></span></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="machine"><span class="small-label">CONNECTED MACHINE</span><strong id="hostname">Waiting for telemetry</strong></div><div class="top-actions"><span id="connection" class="badge">Connecting</span><time id="clock"></time><button id="logout" class="icon-button" title="Sign out" aria-label="Sign out">↪</button></div></header>
+    <main>
+      <div id="flash" class="notice" role="status" hidden></div>
+      <div id="connection-notice" class="notice warning" role="status" hidden></div>
+      <section class="view" id="view-overview">
+        <div class="page-heading"><div><div class="eyebrow">LIVE TELEMETRY</div><h1>System overview</h1><p>Keep an eye on the hardware doing the heavy lifting.</p></div><button class="export-button">↓ Export System Diagnostics</button></div>
+        <div class="status-strip"><span id="health" class="badge">Waiting</span><span>Uptime <strong id="uptime">—</strong></span><span>Last sample <strong id="last-sample">—</strong></span><span id="logging-status">SQLite · waiting</span></div>
+        <div id="alert-banner" hidden class="notice critical"></div>
+        <div class="metrics-grid" id="live-metrics">
+          <article class="panel gpu-panel"><div class="panel-heading"><h2><span class="chip-icon">▤</span> Graphics processor</h2><select id="gpu-select" aria-label="Select graphics processor"></select></div><div id="gpu-content" class="empty">Waiting for NVIDIA telemetry…</div></article>
+          <article class="panel cpu-panel"><div class="panel-heading"><h2><span class="chip-icon">▦</span> Processor</h2><span id="cpu-model-short" class="muted"></span></div><div id="cpu-content" class="empty">Waiting for CPU telemetry…</div></article>
+          <article class="panel ram-panel"><div class="panel-heading"><h2><span class="chip-icon">▥</span> Memory</h2><span class="small-label">SYSTEM RAM</span></div><div id="ram-content" class="empty">Waiting for memory telemetry…</div></article>
+        </div>
+        <div class="section-heading"><h2>Recent activity <span class="live-label">● LIVE</span></h2><button data-view="history" class="text-button">Explore history →</button></div>
+        <div id="overview-charts" class="chart-grid overview-charts"></div>
+        <div class="lower-grid"><article class="panel"><div class="panel-heading"><h2>Storage</h2><span id="disk-throughput" class="muted"></span></div><div id="storage-content" class="empty">Detecting drives…</div><details><summary>Physical disks & health</summary><div id="physical-content"></div></details></article><article class="panel"><div class="panel-heading"><h2>System health</h2><button data-view="events" class="text-button">All events →</button></div><div id="system-health"></div></article></div>
+        <details class="panel cooling"><summary>Cooling & Motherboard <span class="muted">Linux hardware sensors</span></summary><div id="cooling-content"></div></details>
+        <details class="panel"><summary>Processes & GPU sensor details</summary><div class="lower-grid"><div id="gpu-details"></div><div id="process-content"></div></div></details>
+      </section>
+      <section class="view" id="view-history" hidden>
+        <div class="page-heading"><div><div class="eyebrow">PERSISTENT TELEMETRY</div><h1>Hardware history</h1><p>Trace temperature, load, and power before an interruption.</p></div><label class="range-label">Time range<select id="history-range"><option value="60">Last 1 minute</option><option value="300" selected>Last 5 minutes</option><option value="900">Last 15 minutes</option><option value="1800">Last 30 minutes</option><option value="3600">Last 1 hour</option><option value="21600">Last 6 hours</option><option value="86400">Last 24 hours</option></select></label></div>
+        <div class="history-toolbar"><span id="history-resolution" class="muted">Loading stored measurements…</span><button class="export-button">↓ Export selected range</button></div>
+        <div id="history-charts" class="chart-grid"></div><p class="fine">Lines show averages; the shaded envelope preserves recorded minima and peaks. Gaps represent missing readings. Touch a chart to inspect its timestamp. All times are local to this browser.</p>
+      </section>
+      <section class="view" id="view-events" hidden><div class="page-heading"><div><div class="eyebrow">SYSTEM EVIDENCE</div><h1>Events & alerts</h1><p>Hardware warnings, monitoring issues, and administrator actions.</p></div><select id="event-filter" aria-label="Event category"><option value="">All events</option><option value="alert">Alerts</option><option value="linux">Linux kernel events</option><option value="monitoring">Monitoring errors & recovery</option><option value="control">Administrator controls</option></select></div><div class="history-toolbar"><span class="muted">Last 24 hours · Most recent 200 events</span><button id="notifications">Enable browser notifications</button></div><div class="notice">Kernel events show what the system reported. Review the full journal before attributing a failure to heat or power.</div><div id="events-content" class="panel"></div></section>
+      <section class="view" id="view-settings" hidden><div class="page-heading"><div><div class="eyebrow">LOCAL CONFIGURATION</div><h1>Monitor settings</h1><p>Choose sampling, thresholds, and optional sensor providers.</p></div><button id="refresh-sensors">↻ Rediscover sensors</button></div><form id="settings-form" class="panel"><div id="settings-fields"></div><div class="form-actions"><button type="submit" class="primary">Save settings</button><span class="fine">Applies without restarting PC Sentinel.</span></div></form><details class="panel"><summary>Available sensor IDs & mapping help</summary><p class="muted">Mappings use the IDs shown below. Supported keys: cpu_package, cpu_power, cpu_fan; gpu.&lt;UUID&gt;.hotspot, gpu.&lt;UUID&gt;.memory_temperature, gpu.&lt;UUID&gt;.fan_rpm. Package temperature must be a °C sensor. CCD temperatures remain separate in Cooling & Motherboard.</p><div id="sensor-discovery"></div></details><div class="notice">No clocks, voltages, power limits, fan settings, or drivers are changed. Linux journal and storage health queries are read-only.</div></section>
+      <footer><span>PC SENTINEL <span class="muted">/ LOCAL FIRST</span></span><span>Read-only hardware · No external telemetry</span></footer>
+    </main>
+  </div>
+</div>
+</body></html>
